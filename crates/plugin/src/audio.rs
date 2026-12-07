@@ -23,6 +23,7 @@ use vc_dsp::jitter::{Jitter, Next};
 use vc_dsp::processor::{Processor, Suppression};
 use vc_dsp::scene::{self, Scene};
 use vc_dsp::binaural::Binaural;
+use vc_dsp::mouth::{self, Mouth};
 use vc_dsp::{FRAME, HALF, LowPass, RATE, Resampler, Reverb, Smooth, db_to_gain, rms_db, spatial};
 use vc_protocol::{ClientMsg, Env, PlayerId};
 
@@ -30,7 +31,7 @@ use crate::config::{Mode, Noise};
 use crate::keys;
 use crate::log_info;
 use crate::net::ChannelSlot;
-use crate::state::{Meters, Shared, Surroundings};
+use crate::state::{Face, Meters, Shared, Surroundings};
 
 /// Mixed audio kept queued for the output device.
 const OUTPUT_DEPTH_MS: u32 = 60;
@@ -54,6 +55,8 @@ const NOISE_WINDOW: Duration = Duration::from_millis(500);
 const PERSONAL_HOLD: Duration = Duration::from_secs(30);
 /// Noise hides reverb tails: at full noise only this much of the reverb is left.
 const NOISE_REVERB_LEFT: f32 = 0.15;
+/// How far behind the sound fed in a lip-sync frame is (the network looks ahead).
+const MOUTH_LAG: Duration = Duration::from_millis(10 * mouth::AHEAD as u64);
 
 pub fn run(shared: Arc<Shared>, slot: Arc<ChannelSlot>) {
     let mut last_error = String::new();
@@ -216,6 +219,9 @@ struct Voice {
     sa_dir: Option<vc_acoustics::sa::V3>,
     /// How much their place and ours ring (see [`ring_of`]).
     ring: Smooth,
+    /// Their face, moved by their voice (see [`mouth_hop`]).
+    mouth: Mouth,
+    mouth_moving: bool,
 }
 
 /// The ring of the room they talk in, heard from where their voice comes in
@@ -359,6 +365,8 @@ impl Voice {
             sa_direct: None,
             sa_dir: None,
             ring: Smooth::new(0.0, RING_FRAMES),
+            mouth: Mouth::new(),
+            mouth_moving: false,
         })
     }
 
@@ -372,6 +380,19 @@ impl Voice {
         };
         (n.ok()? == FRAME).then_some(())
     }
+}
+
+/// Lip sync: one 10 ms hop of a voice into its face; `ear` is when this hop's sound is heard.
+/// Publishes while the mouth moves, and once more at rest (the face goes back to the game's).
+fn mouth_hop(shared: &Shared, face: Face, mouth: &mut Mouth, moving: &mut bool, hop: &[f32], ear: Instant) {
+    let out = mouth.push(hop);
+    let now_moving = out.iter().any(|v| *v > 0.0);
+    if now_moving || *moving {
+        // The face shows a hop `AHEAD` hops older than the one just fed.
+        let due = ear.checked_sub(MOUTH_LAG).unwrap_or(ear);
+        shared.push_face(face, due, out);
+    }
+    *moving = now_moving;
 }
 
 struct Engine {
@@ -509,6 +530,8 @@ impl Engine {
         let mut hot_halves = 0u32;
         let mut seq = 0u32;
         let mut transmitting = false;
+        let mut my_mouth = Mouth::new();
+        let mut my_mouth_moving = false;
         let mut shout = spatial::Shout::default();
         let mut scene: Option<(u32, Scene)> = None;
         let mut game_pcm = Vec::<f32>::new();
@@ -588,6 +611,11 @@ impl Engine {
                     }
                 };
                 meters.gate_open = gate;
+                if s.lip_sync && (my_mouth_moving || (gate && !s.mic_muted)) {
+                    // Our V's face, from what we say (silence once the gate closes, so it settles).
+                    let hop: &[f32] = if gate && !s.mic_muted { half } else { &silence[..HALF] };
+                    mouth_hop(shared, Face::Me, &mut my_mouth, &mut my_mouth_moving, hop, Instant::now());
+                }
                 // Muting the chat mutes the microphone too: talking to people you
                 // can't hear makes no sense.
                 // No pose is fine: menus and the co-op lobby, heard without distance.
@@ -681,6 +709,8 @@ impl Engine {
                 mix.fill(0.0);
                 rev_in.fill(0.0);
                 let now = Instant::now();
+                // When what we mix now reaches the ear: after what is already queued for the device.
+                let ear = now + Duration::from_secs_f32(self.play_tx.occupied_len() as f32 / (2.0 * self.out_rate as f32));
                 // Steam Audio, when on and in the world (else the classic paths).
                 let s3d = crate::sound3d::active(shared).filter(|_| pose.is_some());
                 let space = pose.map(|p| vc_acoustics::world::listener(spatial::ear(p.pos(), my_ear), p.forward_vec()));
@@ -690,7 +720,15 @@ impl Engine {
                     decoder = vc_acoustics::render::Decoder::new(&s3d.engine).map_err(|e| log_info(format_args!("acoustics: {e}"))).ok();
                 }
                 for (id, v) in voices.iter_mut() {
-                    if v.next(&mut voice).is_none() {
+                    let speaking = v.next(&mut voice).is_some();
+                    if s.lip_sync && (speaking || v.mouth_moving) {
+                        let pcm = if speaking { &voice } else { &silence };
+                        for (k, hop) in pcm.chunks_exact(HALF).enumerate() {
+                            let at = ear + Duration::from_millis(10 * k as u64);
+                            mouth_hop(shared, Face::Speaker(*id), &mut v.mouth, &mut v.mouth_moving, hop, at);
+                        }
+                    }
+                    if !speaking {
                         v.far.ring(&mut mix);
                         // Its rebounds ring on a little after the last word.
                         if let (Some(s3d), Some(dec), Some(sa), Some((h, until))) = (s3d, decoder.as_mut(), v.sa.as_mut(), v.sa_tail)

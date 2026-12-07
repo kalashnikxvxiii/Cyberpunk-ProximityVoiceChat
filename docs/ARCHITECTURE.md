@@ -50,11 +50,34 @@ address: in a NightCoop session it opens no ports and talks to nobody except thr
 Microphone → gain → AEC3 (reference: **only** the other players' voices) / noise suppression (WebRTC or
 RNNoise) → push-to-talk or threshold → Opus 24 kbps → NightCoop channels (or, in manual mode, E2E seal →
 server). Receiving → jitter buffer → Opus (with packet loss concealment) → low-pass filter and gains from the
-acoustic path → reverb (the speaker's and the listener's surroundings) → output. In the lobby: plain voice.
+acoustic path → reverb (the speaker's and the listener's surroundings) → output. Outside the world (menus, loading; manual mode only) voice is plain, without distance; in the NightCoop lobby there is no voice, as the chat starts once the world has loaded.
 
 The game's own sound (`plugin/gamemix.rs`): the game's WASAPI render stream is read inside the game process
 (only streams created by the game executable or XAudio2, never other programs) and analysed by
 `vc_dsp::scene` for noise level and kind; nothing is recorded or sent.
+
+## Lip sync (`crates/dsp/src/mouth.rs`, `plugin/faces.rs`, `tools/face/`)
+
+Mouths move with the voice through the game's own face rig, not an animation of ours.
+- `VoiceChatFace.archive` (`tools/face/build_archive.py`, built from the game files): the face anim graphs
+  (NPC bodies, V's head, photo mode) get, before the Sermo solver, `FloatTrackModifier` nodes in Add mode on
+  36 groups of tracks (`tools/face/groups.py`): the `LipsyncPoseOutput` poses the game's lipsync writes
+  (jaw, lips, tongue, throat, neck, brows) and the lipsync controls it sets alongside them (`lipSyncEnvelope`,
+  `muzzleLips`, `jaliJaw`, `jaliLips`, `lowerFace`), each driven by a graph variable `vc_*`; and the `AnimOverrideWeight` tracks, by how much the
+  face underneath (its idle expression: a grin, a cigarette) gives way, following the game's own rule (minus
+  the pose, and for the muscles around the mouth a further 0.21 × `muzzleLips`). At 0 the face is the game's own.
+- The audio thread feeds each voice, 10 ms at a time, to `vc_dsp::mouth`: MFCC and loudness against the
+  speaker's own peak (mic gain doesn't matter), 230 ms of context (120 ms ahead: the game's lipsync moves the
+  face about 70 ms before the sound), a small network (299 → 192 → 36, its output widened to the game's own range) trained on the game's Italian lipsync
+  (`tools/face/extract.py`, `train.py`; ~4 h of lines). The game's lipsync barely rounds the lips, so rounded
+  vowels (o, u: low first two formants, from an LPC envelope) purse and funnel them on top and keep them
+  apart. An envelope opens it with the voice and closes it in silence. Partners: from the decoded voice at playback, each frame due when its sound reaches the ear. Our V:
+  from the microphone while the gate is open.
+- The game thread (`faces.rs`) sets the variables with the game's anim input events (`SetInputFloat`) on the
+  partner's body (`partnerBody`), or on our player and the copies of her the game draws instead: the
+  apartment mirror shows an NPCPuppet (record `*_tpp_female_v` / `*_tpp_male_v`), photo mode its own
+  puppet. The CET mod hands their EntityIDs over as they appear (`NPCPuppet.OnGameAttached`,
+  `PhotoModePlayerEntityComponent.SetupInventory`); its hooks run on worker threads.
 
 ## Acoustics
 

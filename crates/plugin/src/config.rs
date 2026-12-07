@@ -100,6 +100,8 @@ pub struct Settings {
     /// Hear the reverb of your own voice in reverberant places.
     pub self_reverb: bool,
     pub self_reverb_level: f32,
+    /// Mouths move with the voice (needs VoiceChatFace.archive).
+    pub lip_sync: bool,
     pub hud: bool,
     pub hud_x: f32,
     pub hud_y: f32,
@@ -139,6 +141,7 @@ impl Default for Settings {
             reverb: true,
             self_reverb: false,
             self_reverb_level: 0.35,
+            lip_sync: true,
             hud: true,
             hud_x: 1577.0,
             hud_y: 996.0,
@@ -197,6 +200,7 @@ impl Settings {
             "reverb" => on_off(self.reverb).into(),
             "self_reverb" => on_off(self.self_reverb).into(),
             "self_reverb_level" => self.self_reverb_level.to_string(),
+            "lip_sync" => on_off(self.lip_sync).into(),
             "hud" => on_off(self.hud).into(),
             "hud_x" => self.hud_x.to_string(),
             "hud_y" => self.hud_y.to_string(),
@@ -263,6 +267,7 @@ impl Settings {
             "reverb" => self.reverb = b()?,
             "self_reverb" => self.self_reverb = b()?,
             "self_reverb_level" => self.self_reverb_level = f(0.0, 1.0)?,
+            "lip_sync" => self.lip_sync = b()?,
             "hud" => self.hud = b()?,
             // Dropped in 0.2: the HUD no longer lists who is talking.
             "hud_names" => {}
@@ -336,6 +341,7 @@ impl Settings {
             ("", "", "reverb"),
             ("Senti il riverbero della tua voce negli ambienti chiusi, e quanto.", "Hear the reverb of your own voice in enclosed places, and how much.", "self_reverb"),
             ("", "", "self_reverb_level"),
+            ("La bocca dei personaggi si muove con la voce (tua allo specchio e degli altri giocatori).", "Characters' mouths move with the voice (yours in mirrors, and the other players').", "lip_sync"),
             ("Icona nell'HUD: posizione (pixel su 1920x1080), scala, opacita'.", "HUD icon: position (pixels on 1920x1080), scale, opacity.", "hud"),
             ("", "", "hud_x"),
             ("", "", "hud_y"),

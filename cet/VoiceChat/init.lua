@@ -48,6 +48,7 @@ local SETTING_KEYS = {
     "reverb",
     "self_reverb",
     "self_reverb_level",
+    "lip_sync",
     "hud",
     "hud_x",
     "hud_y",
@@ -68,6 +69,19 @@ local function hookHud()
     local observe = ObserveAfter or Observe
     observe("gameuiCrosshairContainerController", "OnInitialize", function(self)
         hud.attach(self, state.settings)
+    end)
+    -- Lip sync: the copies of V the game draws instead of her. Photo mode has its own puppet;
+    -- the apartment mirror shows a puppet (record *_tpp_female_v / *_tpp_male_v) in V's place.
+    observe("PhotoModePlayerEntityComponent", "SetupInventory", function(self)
+        api.addOwnCopy(self:GetEntity():GetEntityID())
+    end)
+    observe("NPCPuppet", "OnGameAttached", function(self)
+        local ok, record = pcall(function()
+            return TDBID.ToStringDEBUG(self:GetRecordID())
+        end)
+        if ok and record and (record:find("_tpp_female_v$") or record:find("_tpp_male_v$")) then
+            api.addOwnCopy(self:GetEntityID())
+        end
     end)
 end
 

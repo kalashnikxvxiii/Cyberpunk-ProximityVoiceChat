@@ -19,12 +19,18 @@ USO
 - Ospita o entra in una sessione co-op di NightCoop: la chat vocale si
   collega da sola, tramite NightCoop. Nessun indirizzo da scambiarsi,
   nessuna porta da aprire.
-- Nella lobby co-op vi sentite tutti. Nel mondo senti chi e' vicino, dalla
+- La voce parte quando l'host ha avviato la sessione e il mondo e' carico
+  (nella lobby di NightCoop non c'e' voce). Senti chi e' vicino, dalla
   direzione in cui si trova; i muri spessi bloccano la voce, porte e
   aperture la lasciano passare attutita.
 - Tasto per parlare: mouse 4 (il laterale del mouse) o quello che scegli.
 - Party: stesso nome di party = vi sentite a qualsiasi distanza (come una
   radio). Menu CET > VoiceChat > Party.
+- Bocca: il personaggio di chi parla muove la bocca con la voce; la tua V
+  allo specchio e in photo mode. E' il file
+  archive\pc\mod\VoiceChatFace.archive (modifica i grafi di animazione
+  del viso del gioco; le mod che li sostituiscono non vanno insieme a
+  questa). Si spegne in Menu CET > VoiceChat > Ambiente > Bocca.
 
 SE NON VI SENTITE
 Menu CET > VoiceChat > Diagnostica: in alto chi ha la mod e come va la voce

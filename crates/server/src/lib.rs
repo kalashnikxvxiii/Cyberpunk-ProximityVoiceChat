@@ -1,6 +1,6 @@
 //! Voice relay. Clients join a room; voice is forwarded to everyone in the
 //! same room who is within range of the speaker, or in the same party, or to
-//! everyone when either side is outside the world (menus, the co-op lobby).
+//! everyone when either side is outside the world (menus, loading).
 //!
 //! Used by the standalone `vc-server` and, embedded, by the NightCoop host's
 //! game.

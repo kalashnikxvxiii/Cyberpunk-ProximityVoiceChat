@@ -341,7 +341,7 @@ impl Client {
                         s.env = env;
                         s.last_packet = now;
                     })
-                    .or_insert(SpeakerInfo { pos, party, env, last_packet: now, level_db: -100.0, audible_until: None });
+                    .or_insert(SpeakerInfo { pos, party, env, body: 0, last_packet: now, level_db: -100.0, audible_until: None });
                 shared.lock(&shared.inbox).push((from, seq, opus, false));
             }
             ServerMsg::Roster { players } => {

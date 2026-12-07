@@ -1,5 +1,5 @@
 diff --git a/cet/VoiceChat/init.lua b/cet/VoiceChat/init.lua
-index 538ecfd..ff182e6 100644
+index c9dafde..dc2f40a 100644
 --- a/cet/VoiceChat/init.lua
 +++ b/cet/VoiceChat/init.lua
 @@ -17,7 +17,7 @@ local state = {
@@ -11,7 +11,7 @@ index 538ecfd..ff182e6 100644
  local warnedNoHud = false
  
  local SETTING_KEYS = {
-@@ -110,6 +110,11 @@ registerForEvent("onUpdate", function(dt)
+@@ -124,6 +124,11 @@ registerForEvent("onUpdate", function(dt)
      end
      acoustics.update(dt, state.settings)
      personal.update(dt)
@@ -23,7 +23,7 @@ index 538ecfd..ff182e6 100644
      wizard.update(dt, state)
      -- Menus (the main one too) have no crosshair: only time in the world counts.
      if not hud.hooked and not warnedNoHud and state.status.in_game == "1" and personal.reason ~= "menu" then
-@@ -131,6 +136,9 @@ end)
+@@ -145,6 +150,9 @@ end)
  
  registerForEvent("onDraw", function()
      if not overlay then
@@ -34,7 +34,7 @@ index 538ecfd..ff182e6 100644
      end
      local firstRun = api.available and state.settings.setup_done == "off" and not wizard.finished
 diff --git a/cet/VoiceChat/modules/acoustics.lua b/cet/VoiceChat/modules/acoustics.lua
-index 7466deb..aee09ee 100644
+index cc79725..c7e7295 100644
 --- a/cet/VoiceChat/modules/acoustics.lua
 +++ b/cet/VoiceChat/modules/acoustics.lua
 @@ -22,7 +22,7 @@
@@ -253,7 +253,7 @@ index 7466deb..aee09ee 100644
      listenerProbes = nil
      speakerProbes = {}
 diff --git a/cet/VoiceChat/modules/api.lua b/cet/VoiceChat/modules/api.lua
-index 4014d2d..17bb98a 100644
+index b4b6fd1..b1243fa 100644
 --- a/cet/VoiceChat/modules/api.lua
 +++ b/cet/VoiceChat/modules/api.lua
 @@ -102,6 +102,8 @@ function api.speakers()
@@ -313,7 +313,7 @@ index 7d339cc..6608baa 100644
  local api = require("modules/api")
  
 diff --git a/cet/VoiceChat/modules/ui.lua b/cet/VoiceChat/modules/ui.lua
-index 3157e8c..5f1294e 100644
+index c9a4048..0886c17 100644
 --- a/cet/VoiceChat/modules/ui.lua
 +++ b/cet/VoiceChat/modules/ui.lua
 @@ -3,6 +3,7 @@
@@ -324,7 +324,7 @@ index 3157e8c..5f1294e 100644
  
  local U = {}
  
-@@ -535,6 +536,9 @@ local function tabPlayers(state)
+@@ -548,6 +549,9 @@ local function tabPlayers(state)
      end
  end
  
@@ -334,9 +334,9 @@ index 3157e8c..5f1294e 100644
  local function tabEnvironment(state)
      local s = state.settings
      heading(tr("Propagazione della voce", "Voice propagation"))
-@@ -557,6 +561,153 @@ local function tabEnvironment(state)
-     checkbox(tr("Senti il riverbero della tua voce", "Hear the reverb of your own voice"), s, "self_reverb")
-     slider(tr("Quanto", "How much"), s, "self_reverb_level", 0, 1)
+@@ -579,6 +583,156 @@ local function tabEnvironment(state)
+         )
+     )
  
 +    heading(tr("Voce di prova (per provare da soli)", "Test voice (for testing alone)"))
 +    hint(
@@ -387,6 +387,9 @@ index 3157e8c..5f1294e 100644
 +    ImGui.SameLine()
 +    -- Far beyond what NightCoop does: only to hear that the simulation works.
 +    button(tr("Pessima (verifica)", "Awful (check)"), "net 400 25")
++    button(tr("Muove la bocca del PNG che guardi", "Moves the mouth of the NPC you look at"), "face lookat")
++    ImGui.SameLine()
++    button(tr("Nessuna bocca", "No mouth"), "face off")
 +    if testError then
 +        ImGui.TextColored(1, 0.4, 0.4, 1, testError)
 +    end
@@ -488,7 +491,7 @@ index 3157e8c..5f1294e 100644
      if acoustics.error then
          ImGui.TextColored(1, 0.4, 0.4, 1, tr("Errore: ", "Error: ") .. acoustics.error)
      end
-@@ -636,6 +787,35 @@ local function theme()
+@@ -658,6 +812,35 @@ local function theme()
      return pushed
  end
  
@@ -567,10 +570,10 @@ index ffddeba..6efbba7 100644
  
  print(all and "ALL OK" or "SOME FAILED")
 diff --git a/crates/coop/src/chat.rs b/crates/coop/src/chat.rs
-index 86c0037..995ab80 100644
+index 5d43200..9e0f4c6 100644
 --- a/crates/coop/src/chat.rs
 +++ b/crates/coop/src/chat.rs
-@@ -132,8 +132,15 @@ pub trait Game {
+@@ -134,8 +134,15 @@ pub trait Game {
      fn heard(&mut self, h: Heard);
      /// Called on changes and once a second.
      fn status(&mut self, s: &Status);
@@ -586,7 +589,7 @@ index 86c0037..995ab80 100644
  #[derive(Default)]
  struct Partner {
      party: String,
-@@ -159,6 +166,8 @@ pub struct Chat<G: Game> {
+@@ -161,6 +168,8 @@ pub struct Chat<G: Game> {
      status: Status,
      dirty: bool,
      refresh_s: f32,
@@ -595,7 +598,7 @@ index 86c0037..995ab80 100644
  }
  
  fn distance(a: Vec3, b: Vec3) -> f32 {
-@@ -187,6 +196,7 @@ impl<G: Game> Chat<G> {
+@@ -189,6 +198,7 @@ impl<G: Game> Chat<G> {
              status: Status::default(),
              dirty: true,
              refresh_s: 0.0,
@@ -603,7 +606,7 @@ index 86c0037..995ab80 100644
          }
      }
  
-@@ -308,12 +318,20 @@ impl<G: Game> Chat<G> {
+@@ -310,12 +320,20 @@ impl<G: Game> Chat<G> {
                  to.push(p);
              }
          }
@@ -626,7 +629,7 @@ index 86c0037..995ab80 100644
              vec![coop.send(TO_ALL, VOICE, &pkt, 0)]
          } else {
              to.iter().map(|&p| coop.send(p, VOICE, &pkt, 0)).collect()
-@@ -338,7 +356,8 @@ impl<G: Game> Chat<G> {
+@@ -340,7 +358,8 @@ impl<G: Game> Chat<G> {
          self.queue.clear();
      }
  
@@ -636,20 +639,22 @@ index 86c0037..995ab80 100644
          let Some(key) = &self.key else { return };
          let (Some(&WIRE), Some(seq), Ok(from16)) = (data.first(), data.get(1..5), u16::try_from(from)) else {
              self.status.metrics.refused += 1;
-@@ -393,8 +412,10 @@ impl<G: Game> Chat<G> {
+@@ -395,9 +414,11 @@ impl<G: Game> Chat<G> {
              }
          }
          let mine = self.game.party();
 -        let party = self.same_party(&mine, from);
+-        let body = coop.partner_body(from);
 -        let pos = self.body_of(coop, from);
 +        // The echo is in our party whenever we are in one: so the radio can be tried alone.
 +        let party = if echo.is_some() { !mine.is_empty() } else { self.same_party(&mine, from) };
++        let body = if echo.is_some() { 0 } else { coop.partner_body(from) };
 +        let pos = echo.unwrap_or_else(|| self.body_of(coop, from));
 +        let from = if echo.is_some() { ECHO_PEER } else { from };
          if let (Some(a), Some(b)) = (self.game.me(), pos)
              && !party
              && distance(a, b) > RANGE * vc_protocol::FADE_TAIL * env.reach() + RANGE_SLACK
-@@ -503,6 +524,9 @@ impl<G: Game> Hooks for Chat<G> {
+@@ -506,6 +527,9 @@ impl<G: Game> Hooks for Chat<G> {
              self.game.heard(h);
          }
          self.game.take_frames(&mut self.queue);
@@ -659,7 +664,7 @@ index 86c0037..995ab80 100644
          if !w.in_session {
              self.queue.clear();
              self.publish(coop, dt);
-@@ -542,7 +566,7 @@ impl<G: Game> Hooks for Chat<G> {
+@@ -545,7 +569,7 @@ impl<G: Game> Hooks for Chat<G> {
  
      fn message(&mut self, coop: &dyn Coop, from: Peer, channel: u16, data: &[u8]) {
          match (channel, data.split_first()) {
@@ -668,7 +673,7 @@ index 86c0037..995ab80 100644
              (PARTY, Some((&WIRE, name))) => {
                  let name = coop.clean_text(name, PARTY_MAX);
                  self.partners.entry(from).or_default().party = name;
-@@ -603,6 +627,7 @@ mod tests {
+@@ -606,6 +630,7 @@ mod tests {
          /// (when, frame)
          heard: Vec<(f64, Heard)>,
          status: Status,
@@ -676,7 +681,7 @@ index 86c0037..995ab80 100644
      }
  
      impl Game for TestGame {
-@@ -632,6 +657,9 @@ mod tests {
+@@ -635,6 +660,9 @@ mod tests {
          fn status(&mut self, s: &Status) {
              self.status = s.clone();
          }
@@ -686,7 +691,7 @@ index 86c0037..995ab80 100644
      }
  
      struct Session {
-@@ -656,6 +684,7 @@ mod tests {
+@@ -659,6 +687,7 @@ mod tests {
                      loud: 0,
                      heard: Vec::new(),
                      status: Status::default(),
@@ -694,7 +699,7 @@ index 86c0037..995ab80 100644
                  };
                  f.add(Some(PROTOCOL), Some(Chat::new(g)));
                  talk.push(t);
-@@ -766,6 +795,33 @@ mod tests {
+@@ -769,6 +798,33 @@ mod tests {
          assert!(s.heard_from(1, 0).iter().all(|(_, h)| !h.party));
      }
  
@@ -729,19 +734,19 @@ index 86c0037..995ab80 100644
      fn a_shout_carries_further() {
          let mut s = Session::new(2, quiet());
 diff --git a/crates/plugin/src/api.rs b/crates/plugin/src/api.rs
-index d00fbf9..d8b84b9 100644
+index 8dfa33d..68990a8 100644
 --- a/crates/plugin/src/api.rs
 +++ b/crates/plugin/src/api.rs
-@@ -28,6 +28,8 @@ pub fn exports() -> impl Exportable {
-         GlobalExport(global!(c"VoiceChat_SetSurroundings", set_surroundings)),
+@@ -29,6 +29,8 @@ pub fn exports() -> impl Exportable {
          GlobalExport(global!(c"VoiceChat_SetPersonal", set_personal)),
          GlobalExport(global!(c"VoiceChat_SetEar", set_ear)),
+         GlobalExport(global!(c"VoiceChat_AddOwnCopy", crate::faces::add_own_copy)),
 +        GlobalExport(global!(c"VoiceChat_Test", test)),
 +        GlobalExport(global!(c"VoiceChat_TestStatus", test_status)),
          GlobalExport(global!(c"VoiceChat_CaptureKey", capture_key)),
          GlobalExport(global!(c"VoiceChat_CapturedKey", captured_key)),
          GlobalExport(global!(c"VoiceChat_KeyName", key_name)),
-@@ -78,6 +80,7 @@ fn status() -> Vec<String> {
+@@ -80,6 +82,7 @@ fn status() -> Vec<String> {
              }
          };
          drop(coop);
@@ -749,7 +754,7 @@ index d00fbf9..d8b84b9 100644
          vec![
              format!("mode={}", info.mode),
              format!("mode_detail={}", info.detail),
-@@ -95,6 +98,14 @@ fn status() -> Vec<String> {
+@@ -97,6 +100,14 @@ fn status() -> Vec<String> {
              format!("room={}", set.room),
              format!("server={}", set.server),
              format!("in_game={}", s.lock(&s.pose).is_some() as u8),
@@ -764,7 +769,7 @@ index d00fbf9..d8b84b9 100644
          ]
      })
  }
-@@ -196,8 +207,10 @@ fn players() -> Vec<String> {
+@@ -198,8 +209,10 @@ fn players() -> Vec<String> {
  
  /// Speakers heard in the last 10 s (their paths stay ready through pauses), for the acoustics:
  /// `id \t x \t y \t z \t party \t ears above the feet (m)`.
@@ -775,7 +780,7 @@ index d00fbf9..d8b84b9 100644
          s.lock(&s.speakers)
              .iter()
              .filter(|(_, i)| i.last_packet.elapsed() < Duration::from_secs(10))
-@@ -205,7 +218,8 @@ fn speakers() -> Vec<String> {
+@@ -207,7 +220,8 @@ fn speakers() -> Vec<String> {
                  // Only people in the world have a place for sound to travel from.
                  let p = i.pos?;
                  let ear = i.env.ear_m().unwrap_or(vc_dsp::spatial::EAR_HEIGHT);
@@ -785,12 +790,12 @@ index d00fbf9..d8b84b9 100644
              })
              .collect()
      })
-@@ -254,6 +268,47 @@ fn set_personal(reason: String) {
+@@ -256,6 +270,56 @@ fn set_personal(reason: String) {
      with(|s| s.set_personal(reason.chars().take(32).collect()));
  }
  
 +/// The pretend partner: "record", "stop", "place" (here, with the surroundings here),
-+/// "remove", "party on|off", "net <jitter ms> <loss %>", "echo on|off" (our voice back through NightCoop).
++/// "remove", "party on|off", "face lookat|v|off" (the NPC under the crosshair moves its mouth; v: our V's jaw moves by itself), "net <jitter ms> <loss %>", "echo on|off" (our voice back through NightCoop).
 +fn test(cmd: String) -> String {
 +    with(|s| {
 +        let pose = s.lock(&s.pose).map(|p| p.pos());
@@ -811,6 +816,15 @@ index d00fbf9..d8b84b9 100644
 +            (Some("remove"), ..) => c.at = None,
 +            (Some("party"), Some(v), _) => c.party = v == "on",
 +            (Some("echo"), Some(v), _) => c.coop_echo = v == "on",
++            (Some("face"), Some("lookat"), _) => match crate::faces::look_at() {
++                Ok(Some(id)) => c.face = id,
++                Ok(None) => return crate::tr!("guarda un PNG da vicino", "look at an NPC up close"),
++                Err(e) => {
++                    crate::log_info(format_args!("lip sync: can't find the NPC you look at: {e}"));
++                    return e;
++                }
++            },
++            (Some("face"), ..) => c.face = 0,
 +            (Some("net"), Some(j), Some(l)) => {
 +                c.jitter_ms = j.parse::<f32>().unwrap_or(30.0).clamp(0.0, 500.0);
 +                c.loss_pct = l.parse::<f32>().unwrap_or(0.0).clamp(0.0, 100.0);
@@ -834,20 +848,20 @@ index d00fbf9..d8b84b9 100644
      keys::start_capture();
  }
 diff --git a/crates/plugin/src/audio.rs b/crates/plugin/src/audio.rs
-index 9e9e362..45401b8 100644
+index a48f8c5..b70c1d8 100644
 --- a/crates/plugin/src/audio.rs
 +++ b/crates/plugin/src/audio.rs
-@@ -30,7 +30,8 @@ use crate::config::{Mode, Noise};
+@@ -31,7 +31,8 @@ use crate::config::{Mode, Noise};
  use crate::keys;
  use crate::log_info;
  use crate::net::ChannelSlot;
--use crate::state::{Meters, Shared, Surroundings};
-+use crate::state::{Meters, Shared, SpeakerInfo, Surroundings};
+-use crate::state::{Face, Meters, Shared, Surroundings};
++use crate::state::{Face, Meters, Shared, SpeakerInfo, Surroundings};
 +use crate::testvoice::{TEST_ID, TestVoice};
  
  /// Mixed audio kept queued for the output device.
  const OUTPUT_DEPTH_MS: u32 = 60;
-@@ -492,6 +493,9 @@ impl Engine {
+@@ -513,6 +514,9 @@ impl Engine {
          let mut voices: HashMap<PlayerId, Voice> = HashMap::new();
          let mut decoder: Option<vc_acoustics::render::Decoder> = None;
          let silence = [0.0f32; FRAME];
@@ -857,9 +871,9 @@ index 9e9e362..45401b8 100644
  
          let out_depth = (self.out_rate * OUTPUT_DEPTH_MS / 1000) as usize * 2;
          let mut raw = vec![0.0f32; self.in_rate as usize / 10];
-@@ -510,12 +514,15 @@ impl Engine {
-         let mut seq = 0u32;
-         let mut transmitting = false;
+@@ -533,12 +537,15 @@ impl Engine {
+         let mut my_mouth = Mouth::new();
+         let mut my_mouth_moving = false;
          let mut shout = spatial::Shout::default();
 +        let mut loud_db = 0.0f32;
          let mut scene: Option<(u32, Scene)> = None;
@@ -873,7 +887,7 @@ index 9e9e362..45401b8 100644
  
          log_info(format_args!("audio: ready"));
          while !shared.stop.load(Ordering::Relaxed) {
-@@ -570,7 +577,7 @@ impl Engine {
+@@ -593,7 +600,7 @@ impl Engine {
              to_48k.process(&raw[..n], &mut pcm);
              let whole = pcm.len() / HALF * HALF;
              let input_gain = db_to_gain(s.input_gain_db);
@@ -882,7 +896,7 @@ index 9e9e362..45401b8 100644
              for half in pcm[..whole].chunks_exact_mut(HALF) {
                  for x in half.iter_mut() {
                      *x *= input_gain;
-@@ -600,6 +607,7 @@ impl Engine {
+@@ -628,6 +635,7 @@ impl Engine {
                  for x in half.iter_mut() {
                      *x *= s.mic_volume;
                  }
@@ -890,7 +904,7 @@ index 9e9e362..45401b8 100644
                  if s.monitor && !s.deafened {
                      // Speakers instead of headphones: the mic hears itself and howls.
                      hot_halves = if meters.processed_db > HOWL_DB { hot_halves + 1 } else { 0 };
-@@ -628,7 +636,8 @@ impl Engine {
+@@ -656,7 +664,8 @@ impl Engine {
                  }
                  tx_frame.extend_from_slice(half);
                  if tx_frame.len() == FRAME {
@@ -900,7 +914,7 @@ index 9e9e362..45401b8 100644
                      mic_clip.apply(&mut tx_frame);
                      let len = encoder.encode_float(&tx_frame, &mut packet).map_err(|e| e.to_string())?;
                      tx_frame.clear();
-@@ -652,6 +661,9 @@ impl Engine {
+@@ -680,6 +689,9 @@ impl Engine {
                      seq = seq.wrapping_add(1);
                  }
              }
@@ -910,7 +924,7 @@ index 9e9e362..45401b8 100644
              pcm.drain(..whole);
              if whole > 0 {
                  *shared.lock(&shared.meters) = meters;
-@@ -672,6 +684,41 @@ impl Engine {
+@@ -700,6 +712,42 @@ impl Engine {
                  }
                  voices.get_mut(&from).unwrap().jitter.push(seq, opus);
              }
@@ -928,13 +942,14 @@ index 9e9e362..45401b8 100644
 +                    pos: Some(at),
 +                    party: ctl.party,
 +                    env: Env { loud, ..env },
++                    body: ctl.face,
 +                    last_packet: Instant::now(),
 +                    level_db: -100.0,
 +                    audible_until: None,
 +                };
 +                let mut sp = shared.lock(&shared.speakers);
 +                let e = sp.entry(TEST_ID).or_insert(info);
-+                (e.pos, e.party, e.env, e.last_packet) = (Some(at), ctl.party, Env { loud, ..env }, Instant::now());
++                (e.pos, e.party, e.env, e.body, e.last_packet) = (Some(at), ctl.party, Env { loud, ..env }, ctl.face, Instant::now());
 +                drop(sp);
 +                if !voices.contains_key(&TEST_ID)
 +                    && let Some(v) = Voice::new()
@@ -952,7 +967,7 @@ index 9e9e362..45401b8 100644
              voices.retain(|id, _| shared.lock(&shared.speakers).contains_key(id));
  
              // --- playback, 20 ms at a time ---
-@@ -689,6 +736,14 @@ impl Engine {
+@@ -719,6 +767,14 @@ impl Engine {
                  {
                      decoder = vc_acoustics::render::Decoder::new(&s3d.engine).map_err(|e| log_info(format_args!("acoustics: {e}"))).ok();
                  }
@@ -965,9 +980,9 @@ index 9e9e362..45401b8 100644
 +                    how_logged = now;
 +                }
                  for (id, v) in voices.iter_mut() {
-                     if v.next(&mut voice).is_none() {
-                         v.far.ring(&mut mix);
-@@ -873,6 +928,9 @@ impl Engine {
+                     let speaking = v.next(&mut voice).is_some();
+                     if s.lip_sync && (speaking || v.mouth_moving) {
+@@ -911,6 +967,9 @@ impl Engine {
                                  (through * through + r * r + bend2).sqrt()
                              };
                              let path = spatial::Path { from, gain: at_ears * guided, cutoff: LowPass::OPEN };
@@ -977,7 +992,7 @@ index 9e9e362..45401b8 100644
                              let h = spatial::heard(listener, p.forward_vec(), path, party, range * reach, carry, v.radio);
                              v.radio = h.radio;
                              let volume = if s.deafened || pref.muted { 0.0 } else { pref.volume };
-@@ -910,6 +968,44 @@ impl Engine {
+@@ -948,6 +1007,44 @@ impl Engine {
                              }
                              v.far.reverb.set_room(f32::from(env.size) / 255.0, f32::from(env.damp) / 255.0);
                              v.far.ring(&mut mix);
@@ -1022,7 +1037,7 @@ index 9e9e362..45401b8 100644
                              continue;
                          }
                          (Some(p), Some(pos)) => {
-@@ -918,6 +1014,9 @@ impl Engine {
+@@ -956,6 +1053,9 @@ impl Engine {
                              let swap = matches!((alt, v.ways[0].from), (Some(a), Some(f))
                                  if spatial::distance(a.from, f) < spatial::distance(main.from, f));
                              let slots = if swap { [alt, Some(main)] } else { [Some(main), alt] };
@@ -1032,7 +1047,7 @@ index 9e9e362..45401b8 100644
                              let listener = spatial::ear(p.pos(), my_ear);
                              for (k, path) in slots.into_iter().enumerate() {
                                  let Some(mut path) = path else { continue };
-@@ -952,6 +1051,9 @@ impl Engine {
+@@ -990,6 +1090,9 @@ impl Engine {
                  if let (Some(s3d), Some(dec), Some(space)) = (s3d, decoder.as_mut(), space.as_ref()) {
                      dec.decode(&s3d.engine, space, &mut mix);
                  }
@@ -1043,10 +1058,10 @@ index 9e9e362..45401b8 100644
                  // voice (monitor, our reverb) must not be in it, or the
                  // canceller fights the microphone: it eats sibilants and the
 diff --git a/crates/plugin/src/coop.rs b/crates/plugin/src/coop.rs
-index 037cebd..8f14993 100644
+index cef9201..928190e 100644
 --- a/crates/plugin/src/coop.rs
 +++ b/crates/plugin/src/coop.rs
-@@ -188,6 +188,10 @@ impl Game for Glue {
+@@ -189,6 +189,10 @@ impl Game for Glue {
          s.lock(&s.inbox).push((from, h.seq, h.opus, h.reset));
      }
  
@@ -1057,7 +1072,7 @@ index 037cebd..8f14993 100644
      fn status(&mut self, st: &Status) {
          self.check_ptt();
          let s = &self.shared;
-@@ -209,7 +213,7 @@ impl Game for Glue {
+@@ -210,7 +214,7 @@ impl Game for Glue {
              .iter()
              .filter_map(|m| Some(RosterEntry { id: u16::try_from(m.peer).ok()?, name: m.name.clone(), party: m.party.clone() }))
              .collect();
@@ -1066,6 +1081,35 @@ index 037cebd..8f14993 100644
          *s.lock(&s.roster) = roster;
          let link = match u16::try_from(st.me) {
              Ok(id) if st.ready && st.in_session => Link::Joined { id, range: chat::RANGE },
+diff --git a/crates/plugin/src/faces.rs b/crates/plugin/src/faces.rs
+index dda276f..36256c2 100644
+--- a/crates/plugin/src/faces.rs
++++ b/crates/plugin/src/faces.rs
+@@ -114,3 +114,24 @@ fn show(shared: &Shared, face: Face, frame: &Frame) -> Result<(), InvokeError> {
+     }
+     Ok(())
+ }
++
++pub struct TargetingSystem;
++
++unsafe impl ScriptClass for TargetingSystem {
++    type Kind = class_kind::Scripted;
++    const NAME: &'static str = "gametargetingTargetingSystem";
++}
++
++/// The NPC under the crosshair (EntityID hash), for the test voice's face; `Ok(None)`: nothing there.
++pub fn look_at() -> Result<Option<u64>, String> {
++    let e = |what: &str, err: InvokeError| format!("{what}: {err}");
++    let player = call!("GetPlayer;GameInstance" (GameInstance::new()) -> Ref<PlayerPuppet>).map_err(|err| e("GetPlayer", err))?;
++    let Some(player) = player.cast::<GameObject>() else { return Ok(None) };
++    let ts = call!("ScriptGameInstance"::"GetTargetingSystem" (GameInstance::new()) -> Ref<TargetingSystem>)
++        .map_err(|err| e("GetTargetingSystem", err))?;
++    let obj = call!(ts, "GetLookAtObject" (player.downgrade(), false, false) -> Ref<GameObject>).map_err(|err| e("GetLookAtObject", err))?;
++    if obj.is_null() {
++        return Ok(None);
++    }
++    call!(obj, "GetEntityID" () -> EntityId).map(|id| Some(u64::from(id))).map_err(|err| e("GetEntityID", err))
++}
 diff --git a/crates/plugin/src/gamemix.rs b/crates/plugin/src/gamemix.rs
 index 659df96..5ed8d9f 100644
 --- a/crates/plugin/src/gamemix.rs
@@ -1087,10 +1131,10 @@ index 659df96..5ed8d9f 100644
  unsafe fn parse(fmt: *const u8) -> Option<Format> {
      if fmt.is_null() {
 diff --git a/crates/plugin/src/lib.rs b/crates/plugin/src/lib.rs
-index bbb0ae3..d2c5211 100644
+index 9ba5ce0..d1d05ab 100644
 --- a/crates/plugin/src/lib.rs
 +++ b/crates/plugin/src/lib.rs
-@@ -15,6 +15,7 @@ mod rays;
+@@ -16,6 +16,7 @@ mod rays;
  mod session;
  mod sound3d;
  mod state;
@@ -1099,7 +1143,7 @@ index bbb0ae3..d2c5211 100644
  use std::cell::{Cell, RefCell};
  use std::fmt;
 diff --git a/crates/plugin/src/net.rs b/crates/plugin/src/net.rs
-index a38eed6..26042d9 100644
+index 0cb5f5c..722fa92 100644
 --- a/crates/plugin/src/net.rs
 +++ b/crates/plugin/src/net.rs
 @@ -353,7 +353,9 @@ impl Client {
@@ -1238,7 +1282,7 @@ index 1b3fa95..8e7305a 100644
 +    )
 +}
 diff --git a/crates/plugin/src/state.rs b/crates/plugin/src/state.rs
-index fd25c2f..001d8a8 100644
+index ffb4330..d9701cf 100644
 --- a/crates/plugin/src/state.rs
 +++ b/crates/plugin/src/state.rs
 @@ -42,11 +42,17 @@ pub struct Meters {
@@ -1260,16 +1304,16 @@ index fd25c2f..001d8a8 100644
      }
  }
  
-@@ -126,6 +132,8 @@ pub struct Shared {
-     /// Per speaker: the loudest way in, a second one from another side, and when they came.
+@@ -142,6 +148,8 @@ pub struct Shared {
      acoustics: Mutex<HashMap<PlayerId, (Path, Option<Path>, Instant)>>,
      pub surroundings: Mutex<Option<Surroundings>>,
+     pub faces: Mutex<HashMap<Face, FaceQueue>>,
 +    /// The pretend partner for testing alone.
 +    pub test: Mutex<crate::testvoice::Control>,
      /// Why the player hears sounds of their own (pocket radio, call, menu), from the CET mod.
      personal: Mutex<Option<(String, Instant)>>,
      /// Our ears above our feet (m), measured by the CET mod.
-@@ -146,6 +154,8 @@ pub struct Shared {
+@@ -162,6 +170,8 @@ pub struct Shared {
      pub session: Mutex<SessionInfo>,
      /// Steam Audio, once started (see `sound3d`).
      pub sound3d: std::sync::OnceLock<crate::sound3d::Sound3d>,
@@ -1278,15 +1322,15 @@ index fd25c2f..001d8a8 100644
  }
  
  fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-@@ -175,6 +185,7 @@ impl Shared {
-             surroundings: Mutex::new(None),
+@@ -192,6 +202,7 @@ impl Shared {
+             faces: Mutex::new(HashMap::new()),
              personal: Mutex::new(None),
              ear: Mutex::new(None),
 +            test: Mutex::new(crate::testvoice::Control { jitter_ms: 30.0, ..Default::default() }),
              meters: Mutex::new(Meters::default()),
              devices: Mutex::new((Vec::new(), Vec::new())),
              audio_status: Mutex::new("starting".into()),
-@@ -186,6 +197,7 @@ impl Shared {
+@@ -203,6 +214,7 @@ impl Shared {
              ptt_clash: Mutex::new(String::new()),
              session: Mutex::new(SessionInfo::default()),
              sound3d: std::sync::OnceLock::new(),
@@ -1294,7 +1338,7 @@ index fd25c2f..001d8a8 100644
          }
      }
  
-@@ -285,6 +297,12 @@ impl Shared {
+@@ -311,6 +323,12 @@ impl Shared {
      }
  
      pub fn name_of(&self, id: PlayerId) -> Option<String> {
@@ -1309,10 +1353,10 @@ index fd25c2f..001d8a8 100644
  }
 diff --git a/crates/plugin/src/testvoice.rs b/crates/plugin/src/testvoice.rs
 new file mode 100644
-index 0000000..a7e1b89
+index 0000000..cdf1b54
 --- /dev/null
 +++ b/crates/plugin/src/testvoice.rs
-@@ -0,0 +1,200 @@
+@@ -0,0 +1,202 @@
 +//! A pretend partner, for testing alone: your own recorded voice, played from
 +//! where you left it. It goes through everything a real partner's voice goes
 +//! through once it arrives (jitter buffer, decoder, walls and openings,
@@ -1345,6 +1389,8 @@ index 0000000..a7e1b89
 +    /// Where it stands (feet), and the surroundings there when placed; `None`: silent.
 +    pub at: Option<(Vec3, Env)>,
 +    pub party: bool,
++    /// The face it moves (EntityID hash of an NPC), 0 for none.
++    pub face: u64,
 +    /// Our own voice back through the NightCoop chat (see `vc_coop::chat::Game::echo`).
 +    pub coop_echo: bool,
 +    /// Extra delay of each message, up to this many ms.
@@ -1514,7 +1560,7 @@ index 0000000..a7e1b89
 +    }
 +}
 diff --git a/crates/protocol/src/lib.rs b/crates/protocol/src/lib.rs
-index e45261c..68b4cb9 100644
+index f3bdb94..598ab85 100644
 --- a/crates/protocol/src/lib.rs
 +++ b/crates/protocol/src/lib.rs
 @@ -28,6 +28,9 @@ pub const MAX_PACKET: usize = 1200;
@@ -1528,7 +1574,7 @@ index e45261c..68b4cb9 100644
  pub const MAX_NAME: usize = 32;
  /// Players listed in one roster; keeps the datagram under [`MAX_PACKET`].
 diff --git a/crates/server/src/lib.rs b/crates/server/src/lib.rs
-index b76dd49..275a7b2 100644
+index ca4decf..3c2008e 100644
 --- a/crates/server/src/lib.rs
 +++ b/crates/server/src/lib.rs
 @@ -18,7 +18,7 @@ use std::time::{Duration, Instant};

@@ -30,6 +30,11 @@ mkdir -p "$mod/red4ext/plugins/VoiceChat" "$mod/bin/x64/plugins/cyber_engine_twe
 cp "$win/VoiceChat.dll" "$mod/red4ext/plugins/VoiceChat/"
 cp third_party/steamaudio/lib/windows-x64/phonon.dll "$mod/red4ext/plugins/VoiceChat/"
 cp -r cet/VoiceChat "$mod/bin/x64/plugins/cyber_engine_tweaks/mods/VoiceChat"
+# Lip sync: the game's face graphs with our inputs (tools/face/build_archive.py, from the game files).
+face=target/face/VoiceChatFace.archive
+[ -f "$face" ] || { echo "$face missing: python3 -I tools/face/build_archive.py \"<game dir>\" target/face" >&2; exit 1; }
+mkdir -p "$mod/archive/pc/mod"
+cp "$face" "$mod/archive/pc/mod/"
 crlf tools/package/README.txt "$mod/VoiceChat-README.txt"
 crlf tools/package/LEGGIMI.txt "$mod/VoiceChat-LEGGIMI.txt"
 crlf LICENSE "$mod/VoiceChat-LICENSE.txt"
@@ -65,7 +70,10 @@ mkdir -p dist/amici dist/nexus/files dist/nexus/page
 cp "dist/VoiceChat-$version.zip" dist/amici/
 cp "dist/VoiceChat-$version.zip" "dist/VoiceChat-relay-$version.zip" dist/nexus/files/
 if [ -d tools/nexus ]; then
-  for f in tools/nexus/*; do sed -e "s|@VERSION@|$version|g" "$f" >"dist/nexus/page/$(basename "$f")"; done
+  for f in tools/nexus/*; do
+    # Texts get the version; folders (images) are copied as they are.
+    if [ -f "$f" ]; then sed -e "s|@VERSION@|$version|g" "$f" >"dist/nexus/page/$(basename "$f")"; else cp -r "$f" dist/nexus/page/; fi
+  done
 fi
 printf '%s\n%s\n' "$version" "$notes" >dist/nexus/page/changelog.txt
 echo "→ dist/amici/VoiceChat-$version.zip"

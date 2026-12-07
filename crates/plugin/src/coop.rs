@@ -182,9 +182,10 @@ impl Game for Glue {
                 i.pos = h.pos;
                 i.party = h.party;
                 i.env = h.env;
+                i.body = h.body;
                 i.last_packet = now;
             })
-            .or_insert(SpeakerInfo { pos: h.pos, party: h.party, env: h.env, last_packet: now, level_db: -100.0, audible_until: None });
+            .or_insert(SpeakerInfo { pos: h.pos, party: h.party, env: h.env, body: h.body, last_packet: now, level_db: -100.0, audible_until: None });
         s.lock(&s.inbox).push((from, h.seq, h.opus, h.reset));
     }
 

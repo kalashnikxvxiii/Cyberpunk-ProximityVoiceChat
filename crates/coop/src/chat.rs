@@ -76,6 +76,8 @@ pub struct Heard {
     pub party: bool,
     /// Restart this speaker's playback (after a stall or a long gap).
     pub reset: bool,
+    /// Their body in our world (EntityID hash), 0 for none: the face that moves with their voice.
+    pub body: u64,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -394,6 +396,7 @@ impl<G: Game> Chat<G> {
         }
         let mine = self.game.party();
         let party = self.same_party(&mine, from);
+        let body = coop.partner_body(from);
         let pos = self.body_of(coop, from);
         if let (Some(a), Some(b)) = (self.game.me(), pos)
             && !party
@@ -405,7 +408,7 @@ impl<G: Game> Chat<G> {
         for (i, opus) in frames.into_iter().enumerate().skip(skip) {
             self.status.metrics.frames += 1;
             let seq = seq.wrapping_add(i as u32);
-            self.pending.push(Heard { from, seq, opus: opus.to_vec(), env, pos, party, reset });
+            self.pending.push(Heard { from, seq, opus: opus.to_vec(), env, pos, party, reset, body });
             reset = false;
         }
     }

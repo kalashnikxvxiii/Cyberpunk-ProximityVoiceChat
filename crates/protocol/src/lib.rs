@@ -9,8 +9,8 @@
 //! sealed end to end ([`e2e`]): servers route them without being able to
 //! listen.
 //!
-//! Positions are optional: `None` means "not in the world" (menus, the
-//! NightCoop lobby), where everybody hears everybody without distance.
+//! Positions are optional: `None` means "not in the world" (menus, loading),
+//! where everybody hears everybody without distance (manual mode).
 
 pub mod crypto;
 pub mod e2e;

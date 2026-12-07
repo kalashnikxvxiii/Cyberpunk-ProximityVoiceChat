@@ -18,12 +18,18 @@ INSTALL
 USE
 - Host or join a NightCoop co-op session: the voice chat connects by
   itself, through NightCoop. No addresses to exchange, no ports to open.
-- In the co-op lobby everybody hears everybody. In the world you hear who
-  is near you, from where they are; thick walls block voices, doors and
-  openings let them through muffled.
+- Voice starts once the host has started the session and the world has
+  loaded (there is no voice in the NightCoop lobby). You hear who is near
+  you, from where they are; thick walls block voices, doors and openings
+  let them through muffled.
 - Talk key: mouse 4 (the side mouse button) or the one you choose.
 - Party: same party name = you hear each other at any distance (like a
   radio). CET menu > VoiceChat > Party.
+- Mouths: the character of whoever talks moves their mouth with the voice;
+  your own V in mirrors and photo mode. It's the file
+  archive\pc\mod\VoiceChatFace.archive (it changes the game's face
+  animation graphs; mods that replace them don't mix with it). Off in
+  CET menu > VoiceChat > Environment > Mouth.
 
 IF YOU CAN'T HEAR EACH OTHER
 CET menu > VoiceChat > Diagnostics: at the top who has the mod and how the

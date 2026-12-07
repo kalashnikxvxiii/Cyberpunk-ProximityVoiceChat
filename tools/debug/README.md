@@ -15,6 +15,8 @@ What it puts back:
 - **Test voice** (`crates/plugin/src/testvoice.rs`, exports `VoiceChat_Test` / `VoiceChat_TestStatus`,
   CET Environment tab): records up to 10 s of your own voice and places it in the world as a pretend player
   (id 65534) with a simulated network (delay, loss); distance on screen with the menu closed.
+- **Lip sync on an NPC** (test voice, "Moves the mouth of the NPC you look at"): the test voice moves the
+  face of the NPC under the crosshair, as a partner's voice moves their character's.
 - **Echo through NightCoop** (`Game::echo` in `crates/coop/src/chat.rs`): your voice goes the whole way a
   partner's does except the network, and comes back from where you spoke (`ECHO_PEER` = 65535).
 - **Echo from the server** (`vc-server --echo`, `ECHO_ID` in `vc-protocol`).
@@ -27,5 +29,5 @@ What it puts back:
   voice's line every 2 s.
 - `cet/tests/acoustics_test.lua` prints each case's path again.
 
-Test plans that use these tools: `TEST-PLAN.md` (alone: V, S, E) and `TWO-PLAYER-TEST.txt` (with a second
-player). They quote the English UI; with Italian selected the labels are the Italian ones.
+Test plans that use these tools: `TEST-PLAN.md` (alone: V, S, E) and `PLAYERS-TEST.txt` (with other
+players). They quote the English UI; with Italian selected the labels are the Italian ones.

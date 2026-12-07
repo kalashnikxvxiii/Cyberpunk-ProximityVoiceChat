@@ -122,6 +122,11 @@ function api.setEar(m)
 end
 
 -- What only this player hears now ("radio", "call", "menu"), "" for nothing.
+-- A copy of our V the game draws instead of her (mirror, photo mode): her mouth moves too.
+function api.addOwnCopy(entityID)
+    call("VoiceChat_AddOwnCopy", entityID)
+end
+
 function api.setPersonal(reason)
     call("VoiceChat_SetPersonal", reason)
 end

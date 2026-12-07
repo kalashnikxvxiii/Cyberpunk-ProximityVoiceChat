@@ -21,6 +21,14 @@ if ! cmp -s "$phonon" "$dest/phonon.dll"; then
   cp "$phonon" "$dest/phonon.dll.new"
   mv -f "$dest/phonon.dll.new" "$dest/phonon.dll"
 fi
+# Lip sync (tools/face/build_archive.py "<game dir>" target/face).
+face=target/face/VoiceChatFace.archive
+if [ -f "$face" ]; then
+  mkdir -p "$game/archive/pc/mod"
+  cp "$face" "$game/archive/pc/mod/"
+else
+  echo "$face missing: mouths won't move (see tools/face/build_archive.py)." >&2
+fi
 # First install: take the config from the latest package, if any.
 if [ ! -e "$dest/config.ini" ] && [ -e dist/config.ini ]; then cp dist/config.ini "$dest/"; fi
 if [ -d "$(dirname "$cet")" ]; then

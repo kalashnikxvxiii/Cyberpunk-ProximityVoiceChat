@@ -107,8 +107,8 @@ function W.draw(state)
             ImGui.Spacing()
             ImGui.TextWrapped(
                 tr(
-                    "Non devi configurare server o indirizzi: la voce passa da NightCoop, cifrata, e si collega da sola quando sei in sessione. Nella lobby vi sentite tutti; nel mondo conta la distanza.",
-                    "No servers or addresses to set up: voice goes through NightCoop, encrypted, and connects by itself when you are in a session. In the lobby everybody hears everybody; in the world distance matters."
+                    "Non devi configurare server o indirizzi: la voce passa da NightCoop, cifrata, e si collega da sola quando sei in sessione e il mondo è caricato (nella lobby non c'è voce); conta la distanza.",
+                    "No servers or addresses to set up: voice goes through NightCoop, encrypted, and connects by itself once you are in a session and the world has loaded (there is no voice in the lobby); distance matters."
                 )
             )
             ImGui.Spacing()

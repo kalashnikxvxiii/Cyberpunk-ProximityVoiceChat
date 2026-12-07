@@ -98,11 +98,26 @@ pub struct SpeakerInfo {
     pub pos: Option<Vec3>,
     pub party: bool,
     pub env: Env,
+    /// Their body in our world (EntityID hash), 0 for none (manual mode, not here).
+    pub body: u64,
     pub last_packet: Instant,
     /// Set by the mixer.
     pub level_db: f32,
     pub audible_until: Option<Instant>,
 }
+
+/// Whose face moves with a voice.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Face {
+    Speaker(PlayerId),
+    /// Our own V (mirrors, photo mode, third person), from our microphone.
+    Me,
+}
+
+/// Lip-sync frames waiting for the game thread: each with when its sound reaches the ear.
+pub type FaceQueue = VecDeque<(Instant, vc_dsp::mouth::Frame)>;
+/// Half a second of frames at most: a stalled game doesn't pile them up.
+const FACE_QUEUE_MAX: usize = 50;
 
 /// A voice packet for the audio thread: (from, seq, opus, restart its playback).
 pub type Incoming = (PlayerId, u32, Vec<u8>, bool);
@@ -126,6 +141,7 @@ pub struct Shared {
     /// Per speaker: the loudest way in, a second one from another side, and when they came.
     acoustics: Mutex<HashMap<PlayerId, (Path, Option<Path>, Instant)>>,
     pub surroundings: Mutex<Option<Surroundings>>,
+    pub faces: Mutex<HashMap<Face, FaceQueue>>,
     /// Why the player hears sounds of their own (pocket radio, call, menu), from the CET mod.
     personal: Mutex<Option<(String, Instant)>>,
     /// Our ears above our feet (m), measured by the CET mod.
@@ -173,6 +189,7 @@ impl Shared {
             coop_voice: AtomicBool::new(false),
             acoustics: Mutex::new(HashMap::new()),
             surroundings: Mutex::new(None),
+            faces: Mutex::new(HashMap::new()),
             personal: Mutex::new(None),
             ear: Mutex::new(None),
             meters: Mutex::new(Meters::default()),
@@ -278,6 +295,15 @@ impl Shared {
     /// Our ears above our feet now (standing when the CET mod doesn't tell).
     pub fn ear(&self) -> f32 {
         lock(&self.ear).filter(|(_, at)| at.elapsed() < ACOUSTICS_TTL).map_or(vc_dsp::spatial::EAR_HEIGHT, |(m, _)| m)
+    }
+
+    /// From the audio thread: a lip-sync frame for `face`, to show at `due`.
+    pub fn push_face(&self, face: Face, due: Instant, frame: &vc_dsp::mouth::Frame) {
+        let mut faces = lock(&self.faces);
+        let q = faces.entry(face).or_default();
+        q.push_back((due, *frame));
+        let extra = q.len().saturating_sub(FACE_QUEUE_MAX);
+        q.drain(..extra);
     }
 
     pub fn surroundings(&self) -> Option<Surroundings> {

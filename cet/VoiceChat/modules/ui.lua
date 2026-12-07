@@ -570,6 +570,15 @@ local function tabEnvironment(state)
     checkbox(tr("Senti il riverbero della tua voce", "Hear the reverb of your own voice"), s, "self_reverb")
     slider(tr("Quanto", "How much"), s, "self_reverb_level", 0, 1)
 
+    heading(tr("Bocca", "Mouth"))
+    checkbox(tr("La bocca si muove quando si parla", "Mouths move when talking"), s, "lip_sync")
+    hint(
+        tr(
+            "Il personaggio di chi parla muove la bocca con la sua voce, come i personaggi del gioco; la tua V la vedi allo specchio e in photo mode.",
+            "The talking player's character moves their mouth with their voice, like the game's characters; you see your own V in mirrors and in photo mode."
+        )
+    )
+
     if acoustics.error then
         ImGui.TextColored(1, 0.4, 0.4, 1, tr("Errore: ", "Error: ") .. acoustics.error)
     end

@@ -28,6 +28,7 @@ pub fn exports() -> impl Exportable {
         GlobalExport(global!(c"VoiceChat_SetSurroundings", set_surroundings)),
         GlobalExport(global!(c"VoiceChat_SetPersonal", set_personal)),
         GlobalExport(global!(c"VoiceChat_SetEar", set_ear)),
+        GlobalExport(global!(c"VoiceChat_AddOwnCopy", crate::faces::add_own_copy)),
         GlobalExport(global!(c"VoiceChat_CaptureKey", capture_key)),
         GlobalExport(global!(c"VoiceChat_CapturedKey", captured_key)),
         GlobalExport(global!(c"VoiceChat_KeyName", key_name)),

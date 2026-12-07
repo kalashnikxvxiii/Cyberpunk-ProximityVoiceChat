@@ -10,7 +10,7 @@ Voice goes through NightCoop's channels (its SDK): no server, no addresses to ex
   lowers the reverb; paused during the pocket radio, calls and menus.
 - Shouting carries the voice further (up to 10x), noise shortens it; glass panes and furniture.
 - Optional realistic acoustics with Valve's Steam Audio: rebounds, materials, 3D sound.
-- Party (radio at any distance), co-op lobby without distance.
+- Party (radio at any distance). Voice starts once the session's world has loaded (none in the NightCoop lobby).
 - Echo cancellation (WebRTC AEC3), noise suppression (classic or RNNoise).
 - Voice encrypted from player to player; only players in the session can join.
 - Full CET menu, guided setup, HUD icon, problem register with hints. English and Italian.

@@ -56,7 +56,18 @@ pause. In the Environment tab's "Diagnostics" section, the line named `test` tel
 | V13 | Megabuilding H10 atrium (walkways) | Place it on a walkway, go down 1-2 floors below it; then go above it. Standing still, look up and down | From below you can tell it comes from above, from above that it comes from below (headphones help a lot). Looking straight at it, it's "in front" again. From below, take a step that puts you behind the stair parapet: the direction moves a little, over the parapet, without jumps. In front, at the same height, the timbre must not sound metallic or "in a tube" |
 | V14 | anywhere, indoors or outdoors | In Diagnostics look at "Your ears". Standing, then crouching, then seated in a car. Then place the voice while crouching, stand up and stay 1 m from it | Sensible values with "(from the view)": about 1.6-1.7 m standing, about 1 m crouching. If it says "estimated", take a screenshot of the line. The voice placed while crouching comes a little from below |
 
-## Acoustics with Steam Audio
+## Alone, lip sync
+
+Needs `VoiceChatFace.archive` in `archive/pc/mod` and Environment > Mouth ticked.
+
+| # | Where | What to do | What you should see |
+|---|---|---|---|
+| L1 | in front of an NPC standing still | Record the test voice (normal speech), place it, look at the NPC from 1-2 m, **Moves the mouth of the NPC you look at** | The NPC's mouth moves with the recording: jaw and lips change shape with the sounds, closed on m/b/p, rounded on o/u, still in the pauses. Not a loop: a long "aaah" holds the mouth open |
+| L2 | same | Network Typical NightCoop, then Bad | Mouth still in step with the voice; with Bad it may stall a moment when the voice glitches |
+| L3 | same | **No mouth**, or untick Environment > Mouth | The NPC's face goes back to the game's own at once |
+| L4 | V's bathroom mirror (H10) | Open mic (or hold push-to-talk) and talk in front of the mirror | V's mouth moves with your voice, a little after it; still when you stop |
+| L5 | anywhere | Photo mode, V on screen, talk | Same as L4 (write down if nothing moves) |
+
 
 In CET > VoiceChat > Environment, "Realistic acoustics (Steam Audio)" is on. In Diagnostics the line
 "Acoustics:" says how many rays were cast, how many µs each, how long the last run took and the game

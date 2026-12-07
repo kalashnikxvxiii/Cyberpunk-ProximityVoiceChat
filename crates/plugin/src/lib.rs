@@ -6,6 +6,7 @@ mod audio;
 mod config;
 mod coop;
 mod events;
+mod faces;
 mod game;
 mod gamemix;
 mod i18n;
@@ -147,6 +148,7 @@ unsafe extern "C" fn on_update(_app: &GameApp) -> StateHandlerResult {
         coop::tick(&shared);
         // Steam Audio's rays, every frame (they wait for us).
         sound3d::tick(&shared);
+        faces::tick(&shared);
     }
     let now = Instant::now();
     if LAST_POSE.get().is_some_and(|t| now - t < POSE_INTERVAL) {
