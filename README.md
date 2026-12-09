@@ -81,8 +81,12 @@ tools/package.sh                   # → dist/VoiceChat-<v>.zip and dist/VoiceCh
 1. Set the version in `Cargo.toml` (`[workspace.package]`) and add its `## <version>` section to
    [CHANGELOG.md](CHANGELOG.md).
 2. Commit, then tag and push: `git tag v<version> && git push origin v<version>`.
-3. The Release workflow builds the DLL and the relay on Windows, the Linux relay, packages both zips with
-   `tools/package.sh` and publishes a GitHub Release with that section as notes, plus `SHA256SUMS`.
+3. The Release workflow checks the version and builds the DLL and the relay on Windows and the Linux
+   relay. The zips also need `VoiceChatFace.archive`, built from the game files
+   (`tools/face/build_archive.py`), so they are made locally: `tools/release.sh v<version>` waits for
+   the workflow, downloads its binaries and packages both zips with `tools/package.sh`.
+4. Test `dist/VoiceChat-<version>.zip` in the game, then `tools/release.sh v<version> --publish`
+   publishes the GitHub Release with the changelog section as notes, plus `SHA256SUMS`.
    A tag with a suffix (`v0.3.0-rc1`) publishes a pre-release, for testing.
 
 ## Relay server (optional)

@@ -3,7 +3,7 @@
 Every release's section is its GitHub Release notes and its Nexus changelog (`tools/package.sh`). Add a
 `## <version>` section before tagging `v<version>`.
 
-## Unreleased
+## 0.3.0
 
 - Lip sync: characters move their mouth with the voice, through the game's own face rig, tuned on
   the game's own lipsync (partners' characters, and your V in mirrors and photo mode). Off in Environment >

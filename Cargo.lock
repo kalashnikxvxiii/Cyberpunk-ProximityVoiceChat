@@ -1460,7 +1460,7 @@ dependencies = [
 
 [[package]]
 name = "vc-acoustics"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "audionimbus-sys",
  "vc-dsp",
@@ -1468,14 +1468,14 @@ dependencies = [
 
 [[package]]
 name = "vc-coop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "vc-protocol",
 ]
 
 [[package]]
 name = "vc-dsp"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aec3",
  "nnnoiseless",
@@ -1484,7 +1484,7 @@ dependencies = [
 
 [[package]]
 name = "vc-protocol"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chacha20poly1305",
  "getrandom",
@@ -1495,7 +1495,7 @@ dependencies = [
 
 [[package]]
 name = "vc-rendezvous"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "argon2",
  "hkdf",
@@ -1505,14 +1505,14 @@ dependencies = [
 
 [[package]]
 name = "vc-server"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "vc-protocol",
 ]
 
 [[package]]
 name = "voice-chat"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cpal",
  "opus",

@@ -6,7 +6,7 @@ test voice and echo sections. Log: `<game>/red4ext/logs/voicechat-*.log`. Labels
 ## Alone
 
 1. **Start with NightCoop.** In the log, in this order:
-   - `VoiceChat 0.2.0 loaded`
+   - `VoiceChat <version> loaded`
    - `nightcoop: registered with the SDK (build …)`
    - `[info] Session: you are not in a NightCoop session`
    NightCoop's log lists the mod `kalashnikxv.voicechat`. In CET > VoiceChat > Diagnostics, at the top:

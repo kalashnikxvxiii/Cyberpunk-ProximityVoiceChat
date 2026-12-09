@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 win=target/x86_64-pc-windows-msvc/release
 if [ -n "${VC_PREBUILT:-}" ]; then
-  # CI: VoiceChat.dll and vc-server.exe were built on Windows and put in $win, vc-server here.
+  # tools/release.sh: VoiceChat.dll and vc-server.exe built on GitHub's Windows runner are in $win, vc-server in target/release.
   tools/fetch-steamaudio.sh >/dev/null
 else
   tools/build-plugin.sh >/dev/null
