@@ -17,8 +17,26 @@ curl -fsSL -o "$tmp/sa.zip" "https://github.com/ValveSoftware/steam-audio/releas
 echo "$SHA256  $tmp/sa.zip" | sha256sum -c --quiet
 curl -fsSL -o "$tmp/LICENSE.md" "https://raw.githubusercontent.com/ValveSoftware/steam-audio/v$VERSION/LICENSE.md"
 echo "$LICENSE_SHA256  $tmp/LICENSE.md" | sha256sum -c --quiet
-unzip -q "$tmp/sa.zip" 'steamaudio/lib/windows-x64/phonon.*' 'steamaudio/lib/linux-x64/libphonon.so' \
-  'steamaudio/include/*' 'steamaudio/THIRDPARTY.md' -d "$tmp"
+members=('steamaudio/lib/windows-x64/phonon.*' 'steamaudio/lib/linux-x64/libphonon.so'
+  'steamaudio/include/*' 'steamaudio/THIRDPARTY.md')
+if command -v unzip >/dev/null; then
+  unzip -q "$tmp/sa.zip" "${members[@]}" -d "$tmp"
+else
+  # GitHub's Windows runners have no unzip in Git Bash since December 2026: Python does the same.
+  # The first Python that really runs (Windows may have a python3 that only opens the Store).
+  py=
+  for c in python3 python; do
+    if command -v "$c" >/dev/null && "$c" -c 'import zipfile' 2>/dev/null; then py=$c; break; fi
+  done
+  [ -n "$py" ] || { echo "need unzip or Python to extract Steam Audio" >&2; exit 1; }
+  "$py" -I -c '
+import fnmatch, sys, zipfile
+z, out, pats = zipfile.ZipFile(sys.argv[1]), sys.argv[2], sys.argv[3:]
+names = [n for n in z.namelist() if any(fnmatch.fnmatchcase(n, p) for p in pats)]
+if not names: sys.exit("no Steam Audio files in the archive")
+z.extractall(out, names)
+' "$tmp/sa.zip" "$tmp" "${members[@]}"
+fi
 rm -rf "$dest" && mkdir -p "$dest"
 cp -r "$tmp/steamaudio/lib" "$tmp/steamaudio/include" "$tmp/steamaudio/THIRDPARTY.md" "$tmp/LICENSE.md" "$dest/"
 echo "$VERSION" > "$dest/.version"
