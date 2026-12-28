@@ -2,9 +2,11 @@ VoiceChat @VERSION@ - chat vocale di prossimita' per NightCoop
 ================================================================
 
 COSA SERVE
-- Cyberpunk 2077 con NightCoop (RED4ext e' incluso in NightCoop).
-- Cyber Engine Tweaks (CET): menu, configurazione guidata, icona nell'HUD,
-  muri e riverbero. Senza CET la voce funziona lo stesso (tasto: mouse 4).
+- Cyberpunk 2077 2.51 con NightCoop 0.2.3 o successivo (RED4ext e'
+  incluso in NightCoop). Per il gioco 2.5 usa VoiceChat 0.3.0.
+- Cyber Engine Tweaks (CET) 1.39 o successivo: menu, configurazione
+  guidata, icona nell'HUD, muri e riverbero. Senza CET la voce funziona
+  lo stesso (tasto: mouse 4).
 - Tutti i giocatori della sessione devono avere VoiceChat, stessa versione.
 
 INSTALLAZIONE
