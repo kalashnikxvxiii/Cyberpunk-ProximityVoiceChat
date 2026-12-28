@@ -11,7 +11,8 @@ name = "VoiceChat"
 crate-type = ["cdylib"]
 
 [dependencies]
-red4ext-rs = { git = "https://github.com/jac3km4/red4ext-rs", rev = "v0.11.2" }
+# Patched copy for game patch 2.51 until red4ext-rs releases it: see third_party/red4ext-rs/VOICECHAT.md.
+red4ext-rs = { path = "../../third_party/red4ext-rs" }
 cpal = "0.18"
 opus = "0.4"
 ringbuf = "0.5"

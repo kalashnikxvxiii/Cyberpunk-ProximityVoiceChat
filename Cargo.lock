@@ -1107,8 +1107,7 @@ dependencies = [
 
 [[package]]
 name = "red4ext-rs"
-version = "0.11.2"
-source = "git+https://github.com/jac3km4/red4ext-rs?rev=v0.11.2#1ea91e760c0626245449f21e184e9f860b943c48"
+version = "0.12.0"
 dependencies = [
  "bindgen 0.73.2",
  "cmake",
@@ -1460,7 +1459,7 @@ dependencies = [
 
 [[package]]
 name = "vc-acoustics"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "audionimbus-sys",
  "vc-dsp",
@@ -1468,14 +1467,14 @@ dependencies = [
 
 [[package]]
 name = "vc-coop"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "vc-protocol",
 ]
 
 [[package]]
 name = "vc-dsp"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "aec3",
  "nnnoiseless",
@@ -1484,7 +1483,7 @@ dependencies = [
 
 [[package]]
 name = "vc-protocol"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "chacha20poly1305",
  "getrandom",
@@ -1495,7 +1494,7 @@ dependencies = [
 
 [[package]]
 name = "vc-rendezvous"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "argon2",
  "hkdf",
@@ -1505,14 +1504,14 @@ dependencies = [
 
 [[package]]
 name = "vc-server"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "vc-protocol",
 ]
 
 [[package]]
 name = "voice-chat"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cpal",
  "opus",

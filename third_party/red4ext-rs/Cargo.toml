@@ -1,0 +1,52 @@
+[package]
+name = "red4ext-rs"
+version = "0.12.0"
+edition = "2024"
+rust-version = "1.101.0"
+publish = false
+
+[dependencies]
+chrono = { version = "0.4", optional = true }
+chrono-tz = { version = "0.10", optional = true }
+const-combine = { git = "https://github.com/jac3km4/const-combine", rev = "v0.1.4" }
+const-crc32 = "1"
+jiff = { version = "1.1.1", optional = true }
+log = { version = "0.4", optional = true }
+once_cell = "1"
+sealed = "0.7"
+thiserror = "2"
+time = { version = "0.3", optional = true }
+widestring = "1"
+
+[build-dependencies]
+bindgen = { version = "0.73", features = ["experimental"] }
+cmake = "0.1"
+
+[features]
+default = []
+chrono = ["dep:chrono", "dep:chrono-tz"]
+jiff = ["dep:jiff"]
+time = ["dep:time"]
+log = ["dep:log"]
+
+[lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+let_underscore = { level = "warn", priority = -1 }
+nonstandard_style = { level = "warn", priority = -1 }
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+match_same_arms = "warn"
+single_match_else = "warn"
+redundant_closure_for_method_calls = "warn"
+cloned_instead_of_copied = "warn"
+redundant_else = "warn"
+unnested_or_patterns = "warn"
+type_repetition_in_bounds = "warn"
+equatable_if_let = "warn"
+implicit_clone = "warn"
+explicit_deref_methods = "warn"
+explicit_iter_loop = "warn"
+inefficient_to_string = "warn"
+match_bool = "warn"

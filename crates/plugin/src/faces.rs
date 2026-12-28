@@ -5,11 +5,11 @@
 use std::sync::{LazyLock, Mutex};
 use std::time::Instant;
 
-use red4ext_rs::types::{CName, EntityId, GameInstance, Ref};
+use red4ext_rs::types::{CName, EntityId, Ref};
 use red4ext_rs::{InvokeError, ScriptClass, call, class_kind};
 use vc_dsp::mouth::{Frame, HOLDS, TRACK_NAMES, TRACKS};
 
-use crate::game::{Entity, PlayerPuppet};
+use crate::game::{Entity, PlayerPuppet, instance};
 use crate::state::{Face, Shared};
 
 pub struct GameObject;
@@ -44,14 +44,15 @@ pub fn add_own_copy(id: EntityId) {
 }
 
 fn find(id: u64) -> Option<Ref<GameObject>> {
-    let e = call!("ScriptGameInstance"::"FindEntityByID" (GameInstance::new(), EntityId::from(id)) -> Ref<Entity>).ok()?;
+    let game = instance().ok()?;
+    let e = call!("ScriptGameInstance"::"FindEntityByID" (game, EntityId::from(id)) -> Ref<Entity>).ok()?;
     e.cast::<GameObject>().filter(|e| !e.is_null())
 }
 
 /// Our V's faces: her puppet and the copies of her that still exist (the gone ones are dropped).
 pub fn me_targets() -> Result<Vec<Ref<GameObject>>, InvokeError> {
     let mut out = Vec::with_capacity(2);
-    let player = call!("GetPlayer;GameInstance" (GameInstance::new()) -> Ref<PlayerPuppet>)?;
+    let player = call!("GetPlayer;GameInstance" (instance()?) -> Ref<PlayerPuppet>)?;
     out.extend(player.cast::<GameObject>().filter(|p| !p.is_null()));
     let ids = OWN_COPIES.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let mut gone = Vec::new();
@@ -100,7 +101,7 @@ fn show(shared: &Shared, face: Face, frame: &Frame) -> Result<(), InvokeError> {
             if body == 0 {
                 return Ok(());
             }
-            let e = call!("ScriptGameInstance"::"FindEntityByID" (GameInstance::new(), EntityId::from(body)) -> Ref<Entity>)?;
+            let e = call!("ScriptGameInstance"::"FindEntityByID" (instance()?, EntityId::from(body)) -> Ref<Entity>)?;
             targets.push(e.cast::<GameObject>().unwrap_or_default());
         }
         Face::Me => targets.extend(me_targets()?),

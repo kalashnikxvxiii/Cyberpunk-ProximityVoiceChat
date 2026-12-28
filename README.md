@@ -17,8 +17,9 @@ Voice goes through NightCoop's channels (its SDK): no server, no addresses to ex
 
 ## Install (players)
 
-Requirements: Cyberpunk 2077 with [NightCoop](https://nightcoop.net/) (RED4ext comes with it) and, for the
-menu, guided setup, HUD icon, walls and reverb, [Cyber Engine Tweaks](https://www.nexusmods.com/cyberpunk2077/mods/107).
+Requirements: Cyberpunk 2077 2.51 with [NightCoop](https://nightcoop.net/) 0.2.3 or later (RED4ext comes with it)
+and, for the menu, guided setup, HUD icon, walls and reverb, [Cyber Engine Tweaks](https://www.nexusmods.com/cyberpunk2077/mods/107)
+1.39 or later. For game 2.5, use VoiceChat 0.3.0.
 Every player in the session needs VoiceChat, same version.
 
 Download: [Releases](https://github.com/kalashnikxvxiii/Cyberpunk-ProximityVoiceChat/releases) (also on
@@ -66,7 +67,8 @@ deploy/             Docker for the optional relay server
 ## Build (Linux → Windows)
 
 Requirements: `rustup` with the `x86_64-pc-windows-msvc` target, `cargo-xwin`, clang/lld, cmake, ninja,
-luajit (tests).
+luajit (tests). Clone with `--recursive` (or run `git submodule update --init`): the plugin builds a
+patched red4ext-rs from `third_party/red4ext-rs` with RED4ext.SDK as a submodule (see its `VOICECHAT.md`).
 
 ```sh
 cargo test                         # protocol, relay, sessions on a fake NightCoop, DSP, acoustics

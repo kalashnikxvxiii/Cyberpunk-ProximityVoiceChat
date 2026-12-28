@@ -37,7 +37,12 @@ pub struct VoiceChat;
 impl Plugin for VoiceChat {
     const AUTHOR: &'static U16CStr = wcstr!("kalashnikxv");
     const NAME: &'static U16CStr = wcstr!("VoiceChat");
-    const VERSION: SemVer = SemVer::new(0, 2, 0);
+    // From Cargo.toml, so RED4ext never shows an old number (0.3.0 shipped saying 0.2.0).
+    const VERSION: SemVer = SemVer::new(
+        version_part(env!("CARGO_PKG_VERSION_MAJOR")) as u8,
+        version_part(env!("CARGO_PKG_VERSION_MINOR")) as u16,
+        version_part(env!("CARGO_PKG_VERSION_PATCH")),
+    );
 
     fn exports() -> impl Exportable {
         api::exports()
@@ -75,6 +80,19 @@ impl Plugin for VoiceChat {
 }
 
 export_plugin_symbols!(VoiceChat);
+
+/// One number of the crate version, at compile time.
+const fn version_part(s: &str) -> u32 {
+    let b = s.as_bytes();
+    let mut i = 0;
+    let mut n = 0;
+    while i < b.len() {
+        assert!(b[i].is_ascii_digit(), "version part is not a number");
+        n = n * 10 + (b[i] - b'0') as u32;
+        i += 1;
+    }
+    n
+}
 
 /// Logs through RED4ext from any thread.
 pub(crate) fn log_info(args: fmt::Arguments<'_>) {

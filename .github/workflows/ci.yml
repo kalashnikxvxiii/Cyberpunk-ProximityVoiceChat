@@ -27,6 +27,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # RED4ext.SDK, for the patched red4ext-rs in third_party/red4ext-rs.
+          submodules: true
       # rustup comes with the runners: no third-party action in the build.
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@v2

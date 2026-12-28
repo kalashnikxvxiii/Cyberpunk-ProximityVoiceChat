@@ -2,9 +2,11 @@
 members = ["crates/plugin", "crates/protocol", "crates/server", "crates/dsp", "crates/rendezvous", "crates/coop", "crates/acoustics"]
 default-members = ["crates/protocol", "crates/server", "crates/dsp", "crates/rendezvous", "crates/coop", "crates/acoustics"]
 resolver = "3"
+# A dependency of the plugin, not ours to build or test.
+exclude = ["third_party/red4ext-rs"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/kalashnikxvxiii/Cyberpunk-ProximityVoiceChat"

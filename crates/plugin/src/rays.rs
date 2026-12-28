@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use red4ext_rs::types::{CName, GameInstance, Ref};
+use red4ext_rs::types::{CName, Ref};
 use red4ext_rs::{NativeRepr, ScriptClass, call, class_kind};
 use vc_acoustics::materials;
 
@@ -75,9 +75,11 @@ impl Drop for Out {
 /// a save tears the world down under the system, which stays: a raycast then
 /// read through its null world and the game crashed (2026-11-20, three times,
 /// right after "OnAfterWorldDetach"). Its raycast reads system+0x40, then
-/// +0x78, then +0x60 (Cyberpunk2077.exe 2.50, +0x117bc20): both must be there.
+/// +0x78, then +0x60 (Cyberpunk2077.exe 2.50, +0x117bc20; the same in 2.51, inlined in the
+/// script handler at +0x1db61c0): both must be there.
 fn system() -> Option<Ref<SpatialQueriesSystem>> {
-    let sys = call!("ScriptGameInstance"::"GetSpatialQueriesSystem" (GameInstance::new()) -> Ref<SpatialQueriesSystem>).ok()?;
+    let game = crate::game::instance().ok()?;
+    let sys = call!("ScriptGameInstance"::"GetSpatialQueriesSystem" (game) -> Ref<SpatialQueriesSystem>).ok()?;
     has_world(&sys).then_some(sys)
 }
 

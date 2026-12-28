@@ -48,23 +48,29 @@ impl Pose {
     }
 }
 
+/// The game instance for script calls. The engine always has one while the game runs; an error
+/// (never a crash) if it doesn't.
+pub fn instance() -> Result<GameInstance, InvokeError> {
+    GameInstance::new().ok_or(InvokeError::ExecutionFailed("GameInstance"))
+}
+
 /// Where the active camera looks. Unlike the player's body, it follows the
 /// view in vehicles and when looking around in third person.
 pub fn camera_forward() -> Result<Vector4, InvokeError> {
-    let cam = call!("ScriptGameInstance"::"GetCameraSystem" (GameInstance::new()) -> Ref<CameraSystem>)?;
+    let cam = call!("ScriptGameInstance"::"GetCameraSystem" (instance()?) -> Ref<CameraSystem>)?;
     call!(cam, "GetActiveCameraForward" () -> Vector4)
 }
 
 /// `Ok(None)` while no player exists (main menu, loading screens).
 /// `forward` is the body's facing; see [`camera_forward`] for the view.
 pub fn player_pose() -> Result<Option<Pose>, InvokeError> {
-    let player = call!("GetPlayer;GameInstance" (GameInstance::new()) -> Ref<PlayerPuppet>)?;
+    let player = call!("GetPlayer;GameInstance" (instance()?) -> Ref<PlayerPuppet>)?;
     if player.is_null() {
         return Ok(None);
     }
     Ok(Some(Pose {
-        position: call!(player, "GetWorldPosition" () -> Vector4)?,
-        forward: call!(player, "GetWorldForward" () -> Vector4)?,
+        position: call!(&player, "GetWorldPosition" () -> Vector4)?,
+        forward: call!(&player, "GetWorldForward" () -> Vector4)?,
     }))
 }
 
@@ -78,7 +84,7 @@ unsafe impl ScriptClass for Entity {
 
 /// Where an entity (by its EntityID hash) is now; `Ok(None)` if it isn't in our world.
 pub fn entity_position(id: u64) -> Result<Option<[f32; 3]>, InvokeError> {
-    let entity = call!("ScriptGameInstance"::"FindEntityByID" (GameInstance::new(), EntityId::from(id)) -> Ref<Entity>)?;
+    let entity = call!("ScriptGameInstance"::"FindEntityByID" (instance()?, EntityId::from(id)) -> Ref<Entity>)?;
     if entity.is_null() {
         return Ok(None);
     }
